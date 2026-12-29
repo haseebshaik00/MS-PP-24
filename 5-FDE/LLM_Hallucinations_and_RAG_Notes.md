@@ -87,22 +87,66 @@ Relevant information is retrieved, but the LLM produces an incorrect, incomplete
 
 ```mermaid
 flowchart TD
-    A[Company documents] --> B[Advanced chunking and metadata]
-    B --> C[Dense vector index]
-    B --> D[Lexical index]
-    E[User query] --> F[Query rewriting or decomposition]
-    F --> G[Semantic retrieval]
-    F --> H[Keyword retrieval]
-    C --> G
-    D --> H
-    G --> I[Rank fusion e.g. RRF]
-    H --> I
-    I --> J[Deduplication and reranking]
-    J --> K[Context engineering and selection]
-    K --> L[LLM with grounding prompt]
-    E --> L
-    L --> M[Claim and citation validation]
-    M --> N[Answer or abstain]
+    subgraph A["Document Ingestion And Indexing"]
+        A1["Document Corpus"] --> A2["Document Parsing And Preprocessing"]
+        A2 --> A3["Advanced Chunking"]
+        A3 --> A4["Metadata Extraction"]
+        A4 --> A5["Bi-Encoder Embedding Model"]
+        A5 --> A6["Dense Vector Index"]
+        A4 --> A7["Tokenization And Inverted Indexing"]
+        A7 --> A8["Sparse Lexical Index"]
+    end
+
+    subgraph B["Query Processing And Hybrid Retrieval"]
+        B1["User Query"] --> B2["Query Rewriting Or Decomposition"]
+        B2 --> B3["Bi-Encoder Embedding Model"]
+        B3 --> B4["Dense Retrieval (Semantic Search)"]
+        B2 --> B5["Best Matching 25 (BM25) Algorithm"]
+        B5 --> B6["Sparse Retrieval (Keyword Search)"]
+        A6 --> B4
+        A8 --> B6
+        B7["Metadata Filtering"] -.-> B4
+        B7 -.-> B6
+        B4 --> B8["Similarity Threshold Filtering (Optional)"]
+        B8 --> B9["Reciprocal Rank Fusion (RRF)"]
+        B6 --> B9
+        B9 --> B10["Deduplication"]
+        B10 --> B11["Top-K Candidate Selection"]
+    end
+
+    subgraph C["Reranking And Context Selection"]
+        B11 --> C1["Cross-Encoder Reranking Model"]
+        B1 --> C1
+        C1 --> C2["Top-N Context Selection (N < K)"]
+    end
+
+    subgraph D["Context Engineering"]
+        C2 --> D1["Context Expansion"]
+        D1 --> D2["Context Compression And Noise Filtering"]
+        D2 --> D3["Context Ordering"]
+        D3 --> D4["Token Budget Management"]
+        D4 --> D5["Prompt Augmentation And Citation Injection"]
+    end
+
+    subgraph E["Answer Generation And Validation"]
+        D5 --> E1["Large Language Model (LLM) With Grounding Instructions"]
+        B1 --> E1
+        E1 --> E2["Grounded Answer Generation"]
+        E2 --> E3["Claim Verification And Citation Validation"]
+        E3 --> E4["Final Answer Or Abstention"]
+    end
+
+    subgraph F["Retrieval-Augmented Generation (RAG) Evaluation"]
+        F1["Retrieval Evaluation: Precision, Recall, MRR, NDCG"]
+        F2["Reranking Evaluation: Precision@N, Recall@N, NDCG"]
+        F3["Generation Evaluation: Faithfulness, Relevance, Correctness"]
+        F4["End-To-End Evaluation: Latency, Cost, Task Success Rate"]
+    end
+
+    B11 -.-> F1
+    C2 -.-> F2
+    E4 -.-> F3
+    E4 -.-> F4
 ```
 
 The pipeline is illustrative: not every application needs every technique. Metadata and permission filters should be enforced during retrieval, and the sequencing should be chosen based on measured quality, latency and cost.
